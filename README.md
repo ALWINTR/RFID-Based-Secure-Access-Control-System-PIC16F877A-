@@ -1,85 +1,128 @@
 # RFID Secure Access Control and Authentication System (PIC16F877A)
 
+<div align="center">
+
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-00f0ff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ALWINTR/RFID-Secure-Access-Control-and-Authentication-System-PIC16F877A)
 [![Developer](https://img.shields.io/badge/Developer-Alwin_T_R-0284c7?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/alwintr)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![Portfolio](https://img.shields.io/badge/Portfolio-alwintr.github.io-00f0ff?style=for-the-badge&logo=googlechrome&logoColor=black)](https://alwintr.github.io)
+[![License](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](LICENSE)
 
-An industrial-grade embedded credential verification and secure access control system powered by the **Microchip PIC16F877A** 8-bit microcontroller, featuring 13.56MHz SPI RFID card validation, alphanumeric 16x2 LCD status display, relay/servo electronic door strike lock actuation, and a complete Proteus VSM simulation model.
+</div>
 
----
-
-## System Architecture
-
-```
-       +------------------------------+
-       |  MFRC522 13.56MHz RFID Card  |
-       +--------------+---------------+
-                      | SPI Bus (SCK, SDI, SDO, CS)
-                      v
-       +------------------------------+
-       |   PIC16F877A Microcontroller |
-       |   - MSSP SPI Module          |
-       |   - Internal EEPROM Match    |
-       +--+------------------------+--+
-          | 8-Bit Parallel Bus     | Relay / Lock Pulse
-          v                        v
-  +---------------+        +---------------+
-  | 16x2 HD44780  |        | Relay & Door  |
-  | Character LCD |        | Strike Lock   |
-  +---------------+        +---------------+
-```
+> High-security embedded hardware access validator powered by Microchip PIC16F877A, featuring 125kHz RFID card reader, internal EEPROM credential whitelist, 16x2 LCD status, and electronic strike relay.
 
 ---
 
-## Hardware Bill of Materials (BOM)
+## 📌 Executive Overview
 
-| Component | Technical Specification | Functional Role |
+High-security embedded hardware access validator powered by Microchip PIC16F877A, featuring 125kHz RFID card reader, internal EEPROM credential whitelist, 16x2 LCD status, and electronic strike relay. This repository contains production-ready firmware implementations, hardware wiring pinouts, signal conditioning routines, and real-time telemetry pipelines engineered for reliable physical operation.
+
+- **Primary Domain**: Embedded Firmware
+- **Microcontroller & Hardware Core**: PIC16F877A
+- **Specialization**: Embedded Security
+- **Live Specs & BOM Viewer**: [alwintr.github.io](https://alwintr.github.io)
+
+---
+
+## 📐 System Architecture & Signal Flow
+
+```
+[ 125kHz RFID Card ] ===> [ EM-18 Reader Module ]
+                                 | 9600 Baud Serial Stream
+                                 v
++--------------------------------------------------------------+
+|                Microchip PIC16F877A (20MHz)                  |
+|  - Hardware USART Rx ISR       - Internal EEPROM Whitelist   |
+|  - 3-Attempt Lockout Counter   - Multi-State Security Logic  |
++--------------------------------------------------------------+
+        |                                        |
+        v                                        v
++-----------------------+              +-----------------------+
+|  16x2 Alphanumeric    |              |  ULN2003 Driver Relay |
+|  HD44780 LCD (4-Bit)  |              |  ==> 12V Door Strike  |
++-----------------------+              +-----------------------+
+```
+
+---
+
+## 📋 Hardware Bill of Materials (BOM)
+
+| Component Name | Operating Voltage | Interface / Functionality |
 | :--- | :--- | :--- |
-| **Microcontroller** | Microchip PIC16F877A (20MHz Crystal) | 8KB Flash, 368B RAM, 256B EEPROM |
-| **RFID Reader** | MFRC522 (13.56MHz SPI Transceiver) | Contactless ISO/IEC 14443A card verification |
-| **Visual Display** | 16x2 HD44780 Alphanumeric LCD | User authentication feedback and system status |
-| **Lock Actuator** | 5V Single-Channel Relay / Servo | High-current solenoid door strike driver |
-| **Audio Feedback** | 5V Active Piezo Buzzer | Success beep (1x) vs Denial siren (3x) |
-| **Simulation Model**| Proteus VSM (.pdsprj) | Full hardware simulation and validation suite |
+| **PIC16F877A Microcontroller** | `5V DC` | 20MHz clock, 8KB Flash, 256B EEPROM |
+| **EM-18 RFID Reader Module** | `5V DC` | 125kHz RF receiver with UART output |
+| **16x2 HD44780 LCD Display** | `5V DC` | Alphanumeric UI in 4-bit parallel mode |
+| **12V SPDT Relay Module** | `5V Coil / 12V Contact` | Solenoid door strike driver |
+| **5V Piezo Buzzer & Dual LEDs** | `5V DC` | Access granted / denied indicators |
 
 ---
 
-## Circuit Pinout Table
+## 🔌 Circuit Pinout & Microcontroller Interconnect
 
-| PIC16F877A Pin | Port / Register | Connected Peripheral | Description |
-| :--- | :--- | :--- | :--- |
-| **Pin 13 / 14** | OSC1 / OSC2 | 20MHz Crystal with 22pF Caps | Master system clock oscillator |
-| **Pin 1 (MCLR)** | RE3 / MCLR | 10k Pull-up Resistor | Hardware master clear reset |
-| **Pin 18 (RC3)** | SCK (MSSP) | RC522 SPI SCK | Master Synchronous Serial Clock |
-| **Pin 23 (RC4)** | SDI (MSSP) | RC522 SPI MISO (SDO) | Master Serial Data In |
-| **Pin 24 (RC5)** | SDO (MSSP) | RC522 SPI MOSI (SDI) | Master Serial Data Out |
-| **Pin 2 (RA0)** | RA0 (Digital Out) | RC522 SDA (Chip Select) | Slave Select Active LOW |
-| **Pins 19-22, 27-30** | PORTD (RD0-RD7) | 16x2 LCD Data Bus | 8-Bit parallel character transfer |
-| **Pin 33 (RB0)** | RB0 / INT | Lock Relay Driver | Active HIGH door unlock pulse |
-| **Pin 34 (RB1)** | RB1 (Digital Out) | Status Buzzer Driver | Audio feedback tone generator |
+| MCU Pin / Channel | Peripheral Pin | Signal Function / Bus |
+| :--- | :--- | :--- |
+| `PIC Pin 26 (RC7/RX)` | `EM-18 TX Out` | Hardware USART Rx Interrupt |
+| `PIC Pin 19..22 (RD4..RD7)` | `LCD D4..D7` | Parallel Data 4-Bit Nibble |
+| `PIC Pin 15, 16 (RC0, RC1)` | `LCD RS, EN` | Control Line Drivers |
+| `PIC Pin 33 (RB0/INT)` | `Relay Driver Input` | Access Strike Output Gate |
+| `PIC Pin 34 (RB1)` | `Piezo Buzzer Gate` | Audio Alert Pulse Frequency |
 
 ---
 
-## Proteus Simulation Instructions
+## ⚙️ Firmware Architecture & Control Logic
 
-1. Launch Proteus VSM (version 8.9 or higher).
-2. Open `proteus/rfid_access_control.pdsprj`.
-3. Right-click the **PIC16F877A** component -> Edit Properties.
-4. Point **Program File** to the compiled `.hex` binary in `firmware/dist/`.
-5. Set Clock Frequency to **20MHz**.
-6. Press **Play** to run interactive simulation with animated LCD and relay actuation.
+Bare-metal Embedded C written with MPLAB XC8 compiler, utilizing USART receive interrupts, EEPROM tag memory validation, and timed lock disengagement.
 
----
-
-## Author
-
-**Alwin T R** - Robotics and Automation Engineer  
-- LinkedIn: [linkedin.com/in/alwintr](https://www.linkedin.com/in/alwintr)  
-- Portfolio: [alwintr.github.io](https://alwintr.github.io)  
-- GitHub: [github.com/ALWINTR](https://github.com/ALWINTR)
+### Key Firmware Capabilities:
+- **Zero-Blocking Architecture**: Real-time non-blocking scheduling eliminating delay() deadlocks.
+- **Hardware Interrupt Servicing**: Microsecond-precision edge-triggered pulse detection and safety shutoffs.
+- **Diagnostic Telemetry**: Continuous serial datastreaming and state-machine transition logging.
 
 ---
 
-## License
+## 📁 Repository Structure
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+```
+RFID-Secure-Access-Control-and-Authentication-System-PIC16F877A/
+├── .gitignore
+├── LICENSE
+├── RFID-Based Secure Access Control System (PIC16F877A)
+└── README.md
+```
+
+---
+
+## 🚀 Build & Deployment Instructions
+
+### 1. Hardware Assembly
+- Verify common system ground across all microcontrollers, drivers, and peripheral sensor boards.
+- Ensure dedicated power supply rails match the operating voltage specified in the Hardware Bill of Materials.
+
+### 2. Firmware Compilation & Flashing
+```bash
+# Clone the repository
+git clone https://github.com/ALWINTR/RFID-Secure-Access-Control-and-Authentication-System-PIC16F877A.git
+
+# Navigate to the project directory
+cd RFID-Secure-Access-Control-and-Authentication-System-PIC16F877A
+```
+
+- Open the project in **Arduino IDE**, **PlatformIO**, or **ESP-IDF**.
+- Select the target board configuration and COM port.
+- Compile and upload firmware directly to the microcontroller.
+
+---
+
+## 👨‍💻 Author
+
+**Alwin T R** — Robotics & Automation Engineer  
+- 💼 **LinkedIn**: [linkedin.com/in/alwintr](https://www.linkedin.com/in/alwintr)  
+- 🌐 **Interactive Portfolio**: [alwintr.github.io](https://alwintr.github.io)  
+- 🐙 **GitHub**: [github.com/ALWINTR](https://github.com/ALWINTR)  
+- ✉️ **Direct Email**: [alwintr2003@gmail.com](mailto:alwintr2003@gmail.com)
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
